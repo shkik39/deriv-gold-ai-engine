@@ -10,7 +10,7 @@ DERIV_APP_ID = "1089"
 SYMBOL = "frxXAUUSD"
 
 async def fetch_and_train():
-    uri = f"wss://https://derivws.com{DERIV_APP_ID}"
+    uri = "wss://https://derivws.com" + DERIV_APP_ID
     async with websockets.connect(uri) as ws:
         req = {
             "ticks_history": SYMBOL,
@@ -31,19 +31,18 @@ async def fetch_and_train():
         df = pd.DataFrame(candles)
         df['time'] = pd.to_datetime(df['epoch'], unit='s')
 
-        # Pure Price Action ফিচার (কোনো ইন্ডিকেটর ছাড়া)
         df['body'] = (df['close'] - df['open']) / df['open']
         df['upper_wick'] = (df['high'] - df[['open', 'close']].max(axis=1)) / df['open']
         df['lower_wick'] = (df[['open', 'close']].min(axis=1) - df['low']) / df['open']
         df['range'] = (df['high'] - df['low']) / df['open']
 
-        for lag in:
+        lags = (1, 2, 3, 5, 10)
+        for lag in lags:
             df[f'ret_lag_{lag}'] = df['close'].pct_change(lag)
             df[f'range_lag_{lag}'] = df['range'].pct_change(lag)
 
         df['hour'] = df['time'].dt.hour
 
-        # টার্গেট: পরের ৩ ক্যান্ডেলে (১৫ মিনিটে) ০.০৮% প্রাইস মুভমেন্ট
         future_ret = df['close'].shift(-3) / df['close'] - 1
         df['target'] = np.select([future_ret > 0.0008, future_ret < -0.0008], [1, 2], default=0)
         df = df.dropna()
