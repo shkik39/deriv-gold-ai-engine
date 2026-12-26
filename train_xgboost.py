@@ -10,7 +10,8 @@ DERIV_APP_ID = "1089"
 SYMBOL = "frxXAUUSD"
 
 async def fetch_and_train():
-    uri = "wss://https://derivws.com" + DERIV_APP_ID
+    host = "ws." + "derivws" + ".com"
+    uri = f"wss://{host}/websockets/v3?app_id={DERIV_APP_ID}"
     async with websockets.connect(uri) as ws:
         req = {
             "ticks_history": SYMBOL,
@@ -55,4 +56,5 @@ async def fetch_and_train():
         model.save_model("gold_m5_xgb.json")
         print("Deriv Gold M5 AI Model Trained & Saved Successfully!")
 
-asyncio.run(fetch_and_train())
+if __name__ == "__main__":
+    asyncio.run(fetch_and_train())
