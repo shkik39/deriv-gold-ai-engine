@@ -1,0 +1,23 @@
+name: Train Deriv AI Model
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 6'
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install -r requirements.txt
+      - run: python train_xgboost.py
+      - run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add gold_m5_xgb.json
+          git commit -m "Update Deriv XGBoost model" || exit 0
+          git push
