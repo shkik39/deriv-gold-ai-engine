@@ -6,13 +6,12 @@ import pandas as pd
 import numpy as np
 import xgboost as xgb
 
-DERIV_APP_ID = "1089"  # Deriv-এর অফিশিয়াল পাবলিক টেস্ট App ID
-SYMBOL = "frxXAUUSD"   # গোল্ড (ফরেক্সের জন্য frxEURUSD ব্যবহার করতে পারেন)
+DERIV_APP_ID = "1089"
+SYMBOL = "frxXAUUSD"
 
 async def fetch_and_train():
     uri = f"wss://https://derivws.com{DERIV_APP_ID}"
     async with websockets.connect(uri) as ws:
-        # বিগত ৫০০০টি ৫-মিনিটের (300 সেকেন্ড) ক্যান্ডেল রিকোয়েস্ট
         req = {
             "ticks_history": SYMBOL,
             "adjust_start_time": 1,
@@ -55,6 +54,6 @@ async def fetch_and_train():
         model = xgb.XGBClassifier(n_estimators=200, max_depth=5, learning_rate=0.05, objective='multi:softprob', num_class=3)
         model.fit(X, y)
         model.save_model("gold_m5_xgb.json")
-        print("✅ Deriv Gold M5 AI Model Trained & Saved Successfully!")
+        print("Deriv Gold M5 AI Model Trained & Saved Successfully!")
 
 asyncio.run(fetch_and_train())
