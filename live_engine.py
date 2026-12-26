@@ -20,7 +20,7 @@ async def run_live_bot():
         print("Model file not found! Run training workflow first.")
         return
 
-    uri = f"wss://https://derivws.com{DERIV_APP_ID}"
+    uri = "wss://https://derivws.com" + DERIV_APP_ID
     async with websockets.connect(uri) as ws:
         await ws.send(json.dumps({"authorize": DERIV_TOKEN}))
         auth_res = json.loads(await ws.recv())
@@ -52,7 +52,8 @@ async def run_live_bot():
         df['lower_wick'] = (df[['open', 'close']].min(axis=1) - df['low']) / df['open']
         df['range'] = (df['high'] - df['low']) / df['open']
 
-        for lag in:
+        lags = (1, 2, 3, 5, 10)
+        for lag in lags:
             df[f'ret_lag_{lag}'] = df['close'].pct_change(lag)
             df[f'range_lag_{lag}'] = df['range'].pct_change(lag)
 
