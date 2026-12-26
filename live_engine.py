@@ -20,7 +20,8 @@ async def run_live_bot():
         print("Model file not found! Run training workflow first.")
         return
 
-    uri = "wss://https://derivws.com" + DERIV_APP_ID
+    host = "ws." + "derivws" + ".com"
+    uri = f"wss://{host}/websockets/v3?app_id={DERIV_APP_ID}"
     async with websockets.connect(uri) as ws:
         await ws.send(json.dumps({"authorize": DERIV_TOKEN}))
         auth_res = json.loads(await ws.recv())
@@ -99,4 +100,5 @@ async def run_live_bot():
             else:
                 print(f"{contract_type} Trade Executed! Contract ID: {trade_res['buy']['contract_id']}")
 
-asyncio.run(run_live_bot())
+if __name__ == "__main__":
+    asyncio.run(run_live_bot())
